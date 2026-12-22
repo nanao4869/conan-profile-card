@@ -172,13 +172,17 @@
     data.theme = document.querySelector('input[name="theme"]:checked')?.value || "blue";
     data.icon = iconDataUrl || null;
     data.order = currentOrder();
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch (e) {
+      console.warn("failed to save", e); // storage full or unavailable: the card itself still works
+    }
   }
 
   function loadFromStorage() {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return;
     try {
+      const raw = localStorage.getItem(STORAGE_KEY); // throws when the browser blocks site data
+      if (!raw) return;
       const data = JSON.parse(raw);
       allFields.forEach((id) => {
         if (typeof data.values?.[id] === "string") formEl(id).value = data.values[id];
@@ -262,7 +266,7 @@
     if (iconCaption) iconCaption.classList.add("is-hidden");
   }
 
-  function clearIcon() {
+  function removeIconImage() {
     iconDataUrl = null;
     const img = iconFrame.querySelector("img");
     if (img) img.remove();
@@ -272,8 +276,12 @@
     iconFrame.style.height = "";
     if (iconCaption) iconCaption.classList.remove("is-hidden");
     document.getElementById("f-icon").value = "";
-    saveToStorage();
     syncCardScale();
+  }
+
+  function clearIcon() {
+    removeIconImage();
+    saveToStorage();
   }
 
   const DEFAULT_ORDER = ["box-history", "box-oshi", "box-post-style", "box-likes", "box-movies", "box-episodes", "box-free"];
@@ -363,12 +371,41 @@
     }
   });
 
+  // A phone photo is several MB, which doesn't fit in localStorage (about 5MB, shared with the Tier pages), so nothing
+  // typed after choosing one was saved. The frame is at most 128x190 (drawn at 2x), so 800px is plenty.
+  const ICON_MAX = 800;
+  async function shrinkImage(dataUrl, type) {
+    const img = new Image();
+    img.src = dataUrl;
+    try {
+      await img.decode();
+    } catch (e) {
+      return null; // not an image, or a format this browser can't show (HEIC etc.)
+    }
+    try {
+      const scale = Math.min(1, ICON_MAX / Math.max(img.naturalWidth, img.naturalHeight));
+      if (scale === 1 && dataUrl.length < 500000) return dataUrl;
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      return type === "image/jpeg" ? canvas.toDataURL("image/jpeg", 0.9) : canvas.toDataURL("image/png"); // PNG keeps transparency
+    } catch (e) {
+      return dataUrl;
+    }
+  }
+
   document.getElementById("f-icon").addEventListener("change", (e) => {
     const file = e.target.files[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = () => {
-      setIcon(reader.result);
+    reader.onload = async () => {
+      const image = await shrinkImage(reader.result, file.type);
+      if (!image) {
+        e.target.value = "";
+        return alert("この画像は読み込めませんでした。JPEGかPNGの画像を選んでください。");
+      }
+      setIcon(image);
       saveToStorage();
     };
     reader.readAsDataURL(file);
@@ -399,12 +436,113 @@
   document.getElementById("form-reset").addEventListener("click", () => {
     if (!confirm("入力内容をすべてリセットします。よろしいですか？")) return;
     document.getElementById("card-form").reset();
+    document.getElementById("f-media").value = ""; // reset() doesn't touch hidden inputs
     clearIcon();
     ["movie-1", "movie-2", "movie-3"].forEach(syncMovieField);
     document.getElementById("card").dataset.theme = "blue";
     setOrder(DEFAULT_ORDER);
     updatePreview();
-    localStorage.removeItem(STORAGE_KEY);
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch (e) {
+      /* nothing was saved */
+    }
+  });
+
+  // Choices for 推しキャラ and 好きなエピソード (suggest.js). The inputs stay free text: the list only fills them in.
+  const SUGGEST = { episodes: window.SUGGEST_EPISODES || [], characters: window.SUGGEST_CHARACTERS || [] };
+  // full/half width, hiragana/katakana, spaces and brackets don't matter when searching
+  const norm = (s) =>
+    s.normalize("NFKC").toLowerCase().replace(/𠮷/gu, "吉")
+      .replace(/[\u3041-\u3096]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60))
+      .replace(/[\s・「」『』[\]()]/g, "");
+
+  document.querySelectorAll("input[data-suggest]").forEach((input) => {
+    const kind = input.dataset.suggest;
+    const items = SUGGEST[kind].map(([name, note]) => ({ name, note, key: norm(name + note) }));
+    if (!items.length) return;
+    // For a pairing (新一×蘭) only the name being typed is matched and replaced.
+    const split = (v) => (kind === "characters" ? v.match(/^(.*[×✕&＆、,/／])?(.*)$/s).slice(1) : ["", v]);
+
+    const list = document.createElement("ul");
+    list.className = "suggest";
+    list.id = `${input.id}-list`;
+    list.setAttribute("role", "listbox");
+    list.hidden = true;
+    input.after(list);
+    input.parentElement.classList.add("has-suggest");
+    input.setAttribute("role", "combobox");
+    input.setAttribute("aria-autocomplete", "list");
+    input.setAttribute("aria-controls", list.id);
+    input.setAttribute("aria-expanded", "false");
+    let active = -1;
+
+    function close() {
+      list.hidden = true;
+      active = -1;
+      input.setAttribute("aria-expanded", "false");
+      input.removeAttribute("aria-activedescendant");
+    }
+    function setActive(i) {
+      const lis = list.children;
+      if (lis[active]) lis[active].classList.remove("is-active");
+      active = (i + lis.length) % lis.length;
+      lis[active].classList.add("is-active");
+      lis[active].scrollIntoView({ block: "nearest" });
+      input.setAttribute("aria-activedescendant", lis[active].id);
+    }
+    function open(query) {
+      const words = query.split(/[\s　]+/).map(norm).filter(Boolean);
+      const hits = items.filter((it) => words.every((w) => it.key.includes(w)));
+      active = -1;
+      input.removeAttribute("aria-activedescendant");
+      if (!hits.length) return close();
+      list.replaceChildren(
+        ...hits.map((it, i) => {
+          const li = document.createElement("li");
+          li.id = `${list.id}-${i}`;
+          li.setAttribute("role", "option");
+          li.dataset.name = it.name;
+          li.textContent = it.name;
+          if (it.note) li.append(Object.assign(document.createElement("small"), { textContent: it.note }));
+          return li;
+        })
+      );
+      list.hidden = false;
+      list.scrollTop = 0;
+      input.setAttribute("aria-expanded", "true");
+    }
+    let composing = false;
+    input.addEventListener("compositionstart", () => (composing = true));
+    input.addEventListener("compositionend", () => (composing = false));
+    function choose(li) {
+      const name = li.dataset.name;
+      if (composing) input.blur(); // settle unconfirmed Japanese input first, or it could be added after the name
+      input.value = (split(input.value)[0] || "") + name;
+      input.dispatchEvent(new Event("input", { bubbles: true })); // preview and saving
+      close();
+    }
+
+    input.addEventListener("focus", () => open("")); // everything, so it can be browsed like a menu
+    input.addEventListener("click", () => list.hidden && open(""));
+    input.addEventListener("input", () => open(split(input.value)[1]));
+    input.addEventListener("blur", close);
+    input.addEventListener("keydown", (e) => {
+      if (e.isComposing) return; // Enter / arrows belong to the Japanese input while converting
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        if (list.hidden) open("");
+        if (!list.hidden) setActive(e.key === "ArrowDown" ? active + 1 : active < 0 ? -1 : active - 1);
+      } else if (e.key === "Enter" && !list.hidden && active >= 0) {
+        e.preventDefault();
+        choose(list.children[active]);
+      } else if (e.key === "Escape") close();
+    });
+    list.addEventListener("mousedown", (e) => e.preventDefault()); // keep the focus, so blur doesn't close it before the click
+    list.addEventListener("click", (e) => {
+      const li = e.target.closest("li");
+      if (li) choose(li);
+    });
   });
 
   // The card keeps its full desktop structure at every screen size; on a narrow
@@ -520,6 +658,13 @@
 
   updateDate();
   loadFromStorage();
+  // Open in two tabs: take over what the other tab saved, or the next change here would write our older card over it.
+  window.addEventListener("storage", (e) => {
+    if (e.key !== STORAGE_KEY || !e.newValue) return;
+    removeIconImage(); // clearIcon() would save our older card first
+    loadFromStorage();
+    updatePreview();
+  });
   applyCardOrder();
   updatePreview();
   syncCardScale();

@@ -22,7 +22,7 @@
 <link rel="icon" href="favicon.svg?v=1.3.1" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png?v=1.3.1" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=1.3.1">
-<link rel="stylesheet" href="style.css?v=1.3.2">
+<link rel="stylesheet" href="style.css?v=1.4.0">
 </head>
 <body data-mobile-tab="preview">
 
@@ -39,31 +39,6 @@
 
   <section class="form-panel" aria-label="入力フォーム">
     <form id="card-form">
-
-      <fieldset>
-        <legend>表示順を並び替え</legend>
-        <ul class="order-list" id="order-list">
-          <li data-box="box-history"><span>コナン歴・きっかけ</span><span class="order-btns"><button type="button" class="order-up" aria-label="上へ">▲</button><button type="button" class="order-down" aria-label="下へ">▼</button></span></li>
-          <li data-box="box-oshi"><span>推しキャラ・推しCP</span><span class="order-btns"><button type="button" class="order-up" aria-label="上へ">▲</button><button type="button" class="order-down" aria-label="下へ">▼</button></span></li>
-          <li data-box="box-post-style"><span>ポスト傾向</span><span class="order-btns"><button type="button" class="order-up" aria-label="上へ">▲</button><button type="button" class="order-down" aria-label="下へ">▼</button></span></li>
-          <li data-box="box-likes"><span>その他の好きなもの</span><span class="order-btns"><button type="button" class="order-up" aria-label="上へ">▲</button><button type="button" class="order-down" aria-label="下へ">▼</button></span></li>
-          <li data-box="box-movies"><span>好きな映画Top3</span><span class="order-btns"><button type="button" class="order-up" aria-label="上へ">▲</button><button type="button" class="order-down" aria-label="下へ">▼</button></span></li>
-          <li data-box="box-episodes"><span>好きなエピソードTop3</span><span class="order-btns"><button type="button" class="order-up" aria-label="上へ">▲</button><button type="button" class="order-down" aria-label="下へ">▼</button></span></li>
-          <li data-box="box-free"><span>Free Space</span><span class="order-btns"><button type="button" class="order-up" aria-label="上へ">▲</button><button type="button" class="order-down" aria-label="下へ">▼</button></span></li>
-        </ul>
-      </fieldset>
-
-      <fieldset>
-        <legend>カラーテーマ</legend>
-        <div class="theme-options">
-          <label class="theme-swatch"><input type="radio" name="theme" value="blue" checked><span class="swatch-dot" style="background:#1a73d8"></span>青</label>
-          <label class="theme-swatch"><input type="radio" name="theme" value="green"><span class="swatch-dot" style="background:#22b25c"></span>緑</label>
-          <label class="theme-swatch"><input type="radio" name="theme" value="red"><span class="swatch-dot" style="background:#e3273c"></span>赤</label>
-          <label class="theme-swatch"><input type="radio" name="theme" value="yellow"><span class="swatch-dot" style="background:#ffc933"></span>黄</label>
-          <label class="theme-swatch"><input type="radio" name="theme" value="black"><span class="swatch-dot" style="background:#1c1c1c"></span>黒</label>
-          <label class="theme-swatch"><input type="radio" name="theme" value="white"><span class="swatch-dot" style="background:#ffffff"></span>白</label>
-        </div>
-      </fieldset>
 
       <fieldset>
         <legend>基本情報</legend>
@@ -128,7 +103,7 @@
         <legend>推しキャラ・推しCP</legend>
         <div class="field-block">
           <label class="toggle-label" for="f-oshi-name"><input type="checkbox" class="field-check" id="c-oshi-name" checked><span>キャラクター名</span></label>
-          <input type="text" id="f-oshi-name" maxlength="40" placeholder="例）シャーロック・ホームズ">
+          <input type="text" id="f-oshi-name" maxlength="40" placeholder="選ぶか、自由に入力" autocomplete="off" data-suggest="characters">
         </div>
         <div class="field-block">
           <label class="toggle-label" for="f-oshi-comment"><input type="checkbox" class="field-check" id="c-oshi-comment" checked><span>コメント</span></label>
@@ -178,15 +153,15 @@
         <legend>好きなエピソードTop3</legend>
         <div class="field-block">
           <label class="toggle-label" for="f-episode-1"><input type="checkbox" class="field-check" id="c-episode-1" checked><span>1位</span></label>
-          <input type="text" id="f-episode-1" maxlength="40">
+          <input type="text" id="f-episode-1" maxlength="60" placeholder="選ぶか、自由に入力" autocomplete="off" data-suggest="episodes">
         </div>
         <div class="field-block">
           <label class="toggle-label" for="f-episode-2"><input type="checkbox" class="field-check" id="c-episode-2" checked><span>2位</span></label>
-          <input type="text" id="f-episode-2" maxlength="40">
+          <input type="text" id="f-episode-2" maxlength="60" placeholder="選ぶか、自由に入力" autocomplete="off" data-suggest="episodes">
         </div>
         <div class="field-block">
           <label class="toggle-label" for="f-episode-3"><input type="checkbox" class="field-check" id="c-episode-3" checked><span>3位</span></label>
-          <input type="text" id="f-episode-3" maxlength="40">
+          <input type="text" id="f-episode-3" maxlength="60" placeholder="選ぶか、自由に入力" autocomplete="off" data-suggest="episodes">
         </div>
       </fieldset>
 
@@ -196,6 +171,31 @@
           <label class="toggle-label" for="f-free"><input type="checkbox" class="field-check" id="c-free" checked><span>Free Space</span></label>
           <textarea id="f-free" rows="6" maxlength="600" placeholder="フォローについて、自由記入欄など"></textarea>
         </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>カラーテーマ</legend>
+        <div class="theme-options">
+          <label class="theme-swatch"><input type="radio" name="theme" value="blue" checked><span class="swatch-dot" style="background:#1a73d8"></span>青</label>
+          <label class="theme-swatch"><input type="radio" name="theme" value="green"><span class="swatch-dot" style="background:#22b25c"></span>緑</label>
+          <label class="theme-swatch"><input type="radio" name="theme" value="red"><span class="swatch-dot" style="background:#e3273c"></span>赤</label>
+          <label class="theme-swatch"><input type="radio" name="theme" value="yellow"><span class="swatch-dot" style="background:#ffc933"></span>黄</label>
+          <label class="theme-swatch"><input type="radio" name="theme" value="black"><span class="swatch-dot" style="background:#1c1c1c"></span>黒</label>
+          <label class="theme-swatch"><input type="radio" name="theme" value="white"><span class="swatch-dot" style="background:#ffffff"></span>白</label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>表示順を並び替え</legend>
+        <ul class="order-list" id="order-list">
+          <li data-box="box-history"><span>コナン歴・きっかけ</span><span class="order-btns"><button type="button" class="order-up" aria-label="上へ">▲</button><button type="button" class="order-down" aria-label="下へ">▼</button></span></li>
+          <li data-box="box-oshi"><span>推しキャラ・推しCP</span><span class="order-btns"><button type="button" class="order-up" aria-label="上へ">▲</button><button type="button" class="order-down" aria-label="下へ">▼</button></span></li>
+          <li data-box="box-post-style"><span>ポスト傾向</span><span class="order-btns"><button type="button" class="order-up" aria-label="上へ">▲</button><button type="button" class="order-down" aria-label="下へ">▼</button></span></li>
+          <li data-box="box-likes"><span>その他の好きなもの</span><span class="order-btns"><button type="button" class="order-up" aria-label="上へ">▲</button><button type="button" class="order-down" aria-label="下へ">▼</button></span></li>
+          <li data-box="box-movies"><span>好きな映画Top3</span><span class="order-btns"><button type="button" class="order-up" aria-label="上へ">▲</button><button type="button" class="order-down" aria-label="下へ">▼</button></span></li>
+          <li data-box="box-episodes"><span>好きなエピソードTop3</span><span class="order-btns"><button type="button" class="order-up" aria-label="上へ">▲</button><button type="button" class="order-down" aria-label="下へ">▼</button></span></li>
+          <li data-box="box-free"><span>Free Space</span><span class="order-btns"><button type="button" class="order-up" aria-label="上へ">▲</button><button type="button" class="order-down" aria-label="下へ">▼</button></span></li>
+        </ul>
       </fieldset>
 
       <button type="button" id="form-reset" class="btn-sub btn-danger">入力内容をすべてリセット</button>
@@ -295,8 +295,29 @@
   <a class="tool-card" href="https://nanao4869.github.io/conan-episode-tier/">
     <img src="https://nanao4869.github.io/conan-episode-tier/og-image.png" alt="" width="240" height="126" loading="lazy">
     <span class="tool-card-body">
-      <strong>コナン エピソードTier表メーカー <em>べーた</em></strong>
+      <strong>コナン エピソードTier表メーカー</strong>
       <span>好きなエピソードをTier表に並べて、画像で保存・Xで共有できます。キャラや年代の集計も見られます。</span>
+    </span>
+  </a>
+  <a class="tool-card" href="https://nanao4869.github.io/conan-episode-tier/opening.html">
+    <img src="https://nanao4869.github.io/conan-episode-tier/og-image-opening.png" alt="" width="240" height="126" loading="lazy">
+    <span class="tool-card-body">
+      <strong>コナン 主題歌Tier表メーカー</strong>
+      <span>歴代OP・ED・劇場版主題歌163曲を、動画を見ながらTier表に並べられます。</span>
+    </span>
+  </a>
+  <a class="tool-card" href="https://nanao4869.github.io/conan-episode-tier/characters.html">
+    <img src="https://nanao4869.github.io/conan-episode-tier/og-image-characters.png" alt="" width="240" height="126" loading="lazy">
+    <span class="tool-card-body">
+      <strong>コナン キャラクターTier表メーカー <em>べーた</em></strong>
+      <span>キャラクター78人を、ドラッグでTier表に並べられます。</span>
+    </span>
+  </a>
+  <a class="tool-card" href="https://nanao4869.github.io/conan-episode-tier/holmes.html">
+    <img src="https://nanao4869.github.io/conan-episode-tier/og-image-holmes.png" alt="" width="240" height="126" loading="lazy">
+    <span class="tool-card-body">
+      <strong>シャーロック・ホームズ Tier表メーカー <em>べーた</em></strong>
+      <span>長編4作・短編56作の全60作を、あらすじやWikipedia・青空文庫へのリンク付きでTier表にできます。</span>
     </span>
   </a>
 </section>
@@ -305,10 +326,11 @@
   <p>本サイトは「名探偵コナン」の非公式ファンメイドツールです。公式とは関係ありません。</p>
   <p>入力内容はこの端末のブラウザ内にのみ保存され、サーバーには送信されません。</p>
   <p>作成者: <a href="https://x.com/sadai4869" target="_blank" rel="noopener">@sadai4869</a></p>
-  <p>Version: 1.3.2</p>
+  <p>Version: 1.4.0</p>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.min.js"></script>
-<script src="script.js?v=1.3.2"></script>
+<script src="suggest.js?v=1.4.0"></script>
+<script src="script.js?v=1.4.0"></script>
 </body>
 </html>
