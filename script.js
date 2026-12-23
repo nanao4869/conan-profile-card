@@ -2,6 +2,7 @@
   const STORAGE_KEY = "conan-profile-card:v1";
 
   const textFields = [
+    "title",
     "name", "age", "gender", "xid", "location", "media",
     "history", "trigger",
     "oshi-name", "oshi-comment",
@@ -41,6 +42,7 @@
   // visitors immediately see what a filled-out card looks like. Never included in the
   // downloaded image — see setExportMode().
   const SAMPLE = {
+    title: "期待の新人探偵",
     name: "江戸川コナン",
     age: "17（体は6歳）",
     gender: "♂",
@@ -71,7 +73,21 @@
     return previewEl(id).closest("[data-field]");
   }
 
+  // The samples show what a card looks like before anything is written; from the first entry on, only what was written is shown.
+  const isStarted = () => !!iconDataUrl || allFields.some((id) => formEl(id).value.trim() !== "");
+
+  // "A ／ B ／ C": a new line may start only after a ／, not inside A.
+  const unbroken = (text) =>
+    text.split(/(?<= ／) /).flatMap((part, i) => {
+      const span = document.createElement("span");
+      span.className = "phrase";
+      span.textContent = part;
+      return i ? [" ", span] : [span];
+    });
+
   function updatePreview() {
+    const started = isStarted();
+    document.body.classList.toggle("is-started", started);
     textFields.forEach((id) => {
       const checked = isChecked(id);
       const container = fieldContainer(id);
@@ -82,7 +98,8 @@
 
       const real = formEl(id).value.trim();
       const el = previewEl(id);
-      el.textContent = real !== "" ? real : SAMPLE[id];
+      el.textContent = real !== "" ? real : started ? "\u00a0" : SAMPLE[id]; // a blank keeps the line's height
+      if (id === "free" && real.includes(" ／ ")) el.replaceChildren(...unbroken(real));
       el.classList.toggle("is-sample", real === "");
     });
 
@@ -97,7 +114,7 @@
 
       const realLines = formEl(id).value.split("\n").map((s) => s.trim()).filter(Boolean);
       const usingSample = realLines.length === 0;
-      const lines = usingSample ? SAMPLE[id].split("\n") : realLines;
+      const lines = usingSample ? (started ? [] : SAMPLE[id].split("\n")) : realLines;
       lines.forEach((line) => {
         const li = document.createElement("li");
         li.textContent = line;
@@ -152,6 +169,11 @@
       });
       if (!hasRealContent) hideEl(box);
     });
+
+    // A profile row with nothing left in it would still draw its line.
+    document.querySelectorAll("#card .box-profile > .two-col, #card .box-profile > .three-col").forEach((row) => {
+      if ([...row.children].every((el) => el.style.display === "none")) hideEl(row);
+    });
   }
 
   function updateDate() {
@@ -179,6 +201,16 @@
     }
   }
 
+  // The movie fields are a <select> plus a free-text fallback in front of a hidden input: show a value in those two.
+  function showMovie(target, value) {
+    const select = document.querySelector(`.movie-select[data-target="${target}"]`);
+    const other = document.querySelector(`.movie-other[data-target="${target}"]`);
+    const isOther = value !== "" && !MOVIE_TITLES.includes(value);
+    select.value = isOther ? MOVIE_OTHER : value;
+    other.style.display = isOther ? "" : "none";
+    other.value = isOther ? value : "";
+  }
+
   function loadFromStorage() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY); // throws when the browser blocks site data
@@ -188,24 +220,7 @@
         if (typeof data.values?.[id] === "string") formEl(id).value = data.values[id];
         if (typeof data.checks?.[id] === "boolean") checkEl(id).checked = data.checks[id];
       });
-      ["movie-1", "movie-2", "movie-3"].forEach((target) => {
-        const value = formEl(target).value;
-        const select = document.querySelector(`.movie-select[data-target="${target}"]`);
-        const other = document.querySelector(`.movie-other[data-target="${target}"]`);
-        if (value === "") {
-          select.value = "";
-          other.style.display = "none";
-          other.value = "";
-        } else if (MOVIE_TITLES.includes(value)) {
-          select.value = value;
-          other.style.display = "none";
-          other.value = "";
-        } else {
-          select.value = MOVIE_OTHER;
-          other.style.display = "";
-          other.value = value;
-        }
-      });
+      ["movie-1", "movie-2", "movie-3"].forEach((target) => showMovie(target, formEl(target).value));
       if (Array.isArray(data.media)) {
         document.querySelectorAll(".media-check").forEach((cb) => {
           cb.checked = data.media.includes(cb.value);
@@ -263,6 +278,7 @@
     img.onload = () => applyIconShape(img.naturalWidth, img.naturalHeight);
     if (keyholeSvg) keyholeSvg.style.display = "none";
     iconFrame.classList.add("has-photo");
+    updatePreview();
     if (iconCaption) iconCaption.classList.add("is-hidden");
   }
 
@@ -281,6 +297,7 @@
 
   function clearIcon() {
     removeIconImage();
+    updatePreview();
     saveToStorage();
   }
 
@@ -623,38 +640,82 @@
     }
   }
 
-  document.getElementById("download-btn").addEventListener("click", async () => {
-    const btn = document.getElementById("download-btn");
+  async function onDownload(e) {
+    const btn = e.currentTarget;
+    const label = btn.textContent;
     btn.disabled = true;
     btn.textContent = "画像を生成中...";
     await downloadCardImage();
     btn.disabled = false;
-    btn.textContent = "画像として保存（PNG）";
-  });
+    btn.textContent = label;
+  }
 
-  document.getElementById("post-x-btn").addEventListener("click", async () => {
-    const btn = document.getElementById("post-x-btn");
+  async function onPostX(e) {
+    const btn = e.currentTarget;
+    const label = btn.textContent;
     btn.disabled = true;
     btn.textContent = "画像を生成中...";
     const ok = await downloadCardImage();
     btn.disabled = false;
-    btn.textContent = "画像を保存してXの投稿画面を開く";
+    btn.textContent = label;
     if (!ok) return;
-    const tweetText = "名探偵コナン自己紹介カードを作りました！ #コナン自己紹介カードメーカー #名探偵コナン好きな人と繋がりたい #コナクラさんと繋がりたい";
+    const title = isChecked("title") ? formEl("title").value.trim() : "";
+    const tweetText = (title ? `称号は【${title}】！\n` : "") + "名探偵コナン自己紹介カードを作りました！ #コナン自己紹介カードメーカー #名探偵コナン好きな人と繋がりたい #コナクラさんと繋がりたい";
     window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(tweetText)}`, "_blank", "noopener");
-  });
+  }
 
+  document.getElementById("download-btn").addEventListener("click", onDownload);
+  document.getElementById("post-x-btn").addEventListener("click", onPostX);
+
+  function showTab(tab) {
+    document.querySelectorAll(".mobile-tab").forEach((b) => b.classList.toggle("is-active", b.dataset.tab === tab));
+    document.body.dataset.mobileTab = tab;
+    // The preview panel is width:0 while its tab is hidden (display:none), so the
+    // scale can only be measured correctly once switching in makes it visible.
+    if (tab === "preview") syncCardScale();
+  }
   document.querySelectorAll(".mobile-tab").forEach((btn) => {
     btn.addEventListener("click", () => {
-      document.querySelectorAll(".mobile-tab").forEach((b) => b.classList.remove("is-active"));
-      btn.classList.add("is-active");
-      document.body.dataset.mobileTab = btn.dataset.tab;
+      showTab(btn.dataset.tab);
       window.scrollTo({ top: 0, behavior: "smooth" });
-      // The preview panel is width:0 while its tab is hidden (display:none), so the
-      // scale can only be measured correctly once switching in makes it visible.
-      if (btn.dataset.tab === "preview") syncCardScale();
     });
   });
+
+  // For 推理モード (quiz.js), which fills in the same form one question at a time.
+  window.ConanCard = {
+    MOVIE_TITLES,
+    norm,
+    showTab,
+    onDownload,
+    onPostX,
+    get: (id) => (isChecked(id) ? formEl(id).value.trim() : ""),
+    media: () => [...document.querySelectorAll(".media-check:checked")].map((cb) => cb.value),
+    set(values) {
+      Object.entries(values).forEach(([id, value]) => {
+        if (id === "theme") {
+          document.querySelector(`input[name="theme"][value="${value}"]`).checked = true;
+          cardEl.dataset.theme = value;
+          return;
+        }
+        if (id === "media") {
+          document.querySelectorAll(".media-check").forEach((cb) => (cb.checked = value.includes(cb.value)));
+          value = value.join("・");
+        }
+        formEl(id).value = value;
+        if (id.startsWith("movie-")) showMovie(id, value);
+        if (value) checkEl(id).checked = true;
+      });
+      updatePreview();
+      saveToStorage();
+    },
+    // A copy of the card as it would be saved (without the grey samples).
+    finished() {
+      setExportMode(true);
+      const copy = cardEl.cloneNode(true);
+      setExportMode(false);
+      return copy;
+    },
+  };
 
   updateDate();
   loadFromStorage();
@@ -668,4 +729,5 @@
   applyCardOrder();
   updatePreview();
   syncCardScale();
+  document.body.classList.add("is-ready"); // see .is-ready in style.css
 })();

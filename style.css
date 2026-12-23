@@ -86,6 +86,8 @@ legend {
   outline: 2px solid var(--blue);
   outline-offset: 1px;
 }
+/* the example goes away as soon as the field is tapped, not only once something is typed */
+.form-panel input:focus::placeholder, .form-panel textarea:focus::placeholder { color: transparent; }
 .two-col { display: flex; gap: 10px; margin-top: 10px; }
 .two-col .field-block { flex: 1; margin-top: 0; }
 .three-col { display: flex; gap: 10px; flex-wrap: wrap; }
@@ -217,43 +219,44 @@ legend {
   border: 4px solid var(--navy);
   overflow: hidden;
   box-shadow: 0 4px 16px rgba(0,0,0,.15);
-  background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60'%3E%3Crect width='120' height='60' fill='%23a4cef1'/%3E%3Crect x='2' y='2' width='56' height='26' rx='2' fill='%23dcecfa'/%3E%3Crect x='62' y='2' width='56' height='26' rx='2' fill='%23c9e0f6'/%3E%3Crect x='-28' y='32' width='56' height='26' rx='2' fill='%23d3e7f9'/%3E%3Crect x='32' y='32' width='56' height='26' rx='2' fill='%23dcecfa'/%3E%3Crect x='92' y='32' width='56' height='26' rx='2' fill='%23c9e0f6'/%3E%3C/svg%3E");
-  background-position: center top;
+  background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='115' height='60'%3E%3Crect width='115' height='60' fill='%23a4cef1'/%3E%3Crect x='2' y='2' width='53' height='26' rx='2' fill='%23dcecfa'/%3E%3Crect x='59' y='2' width='54' height='26' rx='2' fill='%23c9e0f6'/%3E%3Crect x='-27' y='32' width='54' height='26' rx='2' fill='%23c9e0f6'/%3E%3Crect x='31' y='32' width='53' height='26' rx='2' fill='%23dcecfa'/%3E%3Crect x='88' y='32' width='54' height='26' rx='2' fill='%23c9e0f6'/%3E%3C/svg%3E");
+  /* the card is 692px inside its border = 6 tiles of 115px + 2: from here both edges cut through a dark and a light brick in turn */
+  background-position: -71px 0;
 }
 
 .card[data-theme="green"] {
   --navy: #0d4a2a;
   --blue: #1a9050;
   --border-blue: #2b8f5c;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='60'><rect width='120' height='60' fill='%23a0d9b4'/><rect x='2' y='2' width='56' height='26' rx='2' fill='%23def6e6'/><rect x='62' y='2' width='56' height='26' rx='2' fill='%23c9edd6'/><rect x='-28' y='32' width='56' height='26' rx='2' fill='%23d4f0dd'/><rect x='32' y='32' width='56' height='26' rx='2' fill='%23def6e6'/><rect x='92' y='32' width='56' height='26' rx='2' fill='%23c9edd6'/></svg>");
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='115' height='60'><rect width='115' height='60' fill='%23a0d9b4'/><rect x='2' y='2' width='53' height='26' rx='2' fill='%23def6e6'/><rect x='59' y='2' width='54' height='26' rx='2' fill='%23c9edd6'/><rect x='-27' y='32' width='54' height='26' rx='2' fill='%23c9edd6'/><rect x='31' y='32' width='53' height='26' rx='2' fill='%23def6e6'/><rect x='88' y='32' width='54' height='26' rx='2' fill='%23c9edd6'/></svg>");
 }
 
 .card[data-theme="red"] {
   --navy: #7a0d1a;
   --blue: #d81c2c;
   --border-blue: #d6394a;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='60'><rect width='120' height='60' fill='%23e8a3a9'/><rect x='2' y='2' width='56' height='26' rx='2' fill='%23fbe0e2'/><rect x='62' y='2' width='56' height='26' rx='2' fill='%23f6c9cd'/><rect x='-28' y='32' width='56' height='26' rx='2' fill='%23f8d3d6'/><rect x='32' y='32' width='56' height='26' rx='2' fill='%23fbe0e2'/><rect x='92' y='32' width='56' height='26' rx='2' fill='%23f6c9cd'/></svg>");
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='115' height='60'><rect width='115' height='60' fill='%23e8a3a9'/><rect x='2' y='2' width='53' height='26' rx='2' fill='%23fbe0e2'/><rect x='59' y='2' width='54' height='26' rx='2' fill='%23f6c9cd'/><rect x='-27' y='32' width='54' height='26' rx='2' fill='%23f6c9cd'/><rect x='31' y='32' width='53' height='26' rx='2' fill='%23fbe0e2'/><rect x='88' y='32' width='54' height='26' rx='2' fill='%23f6c9cd'/></svg>");
 }
 
 .card[data-theme="yellow"] {
   --navy: #6b4e0d;
   --blue: #b98a17;
   --border-blue: #cc9f2b;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='60'><rect width='120' height='60' fill='%23ecd48a'/><rect x='2' y='2' width='56' height='26' rx='2' fill='%23fbf1d3'/><rect x='62' y='2' width='56' height='26' rx='2' fill='%23f6e6b3'/><rect x='-28' y='32' width='56' height='26' rx='2' fill='%23f8ecc0'/><rect x='32' y='32' width='56' height='26' rx='2' fill='%23fbf1d3'/><rect x='92' y='32' width='56' height='26' rx='2' fill='%23f6e6b3'/></svg>");
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='115' height='60'><rect width='115' height='60' fill='%23ecd48a'/><rect x='2' y='2' width='53' height='26' rx='2' fill='%23fbf1d3'/><rect x='59' y='2' width='54' height='26' rx='2' fill='%23f6e6b3'/><rect x='-27' y='32' width='54' height='26' rx='2' fill='%23f6e6b3'/><rect x='31' y='32' width='53' height='26' rx='2' fill='%23fbf1d3'/><rect x='88' y='32' width='54' height='26' rx='2' fill='%23f6e6b3'/></svg>");
 }
 
 .card[data-theme="black"] {
   --navy: #1c1c1c;
   --blue: #3a3a40;
   --border-blue: #4a4a50;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='60'><rect width='120' height='60' fill='%232e2e2e'/><rect x='2' y='2' width='56' height='26' rx='2' fill='%234c4c4c'/><rect x='62' y='2' width='56' height='26' rx='2' fill='%233c3c3c'/><rect x='-28' y='32' width='56' height='26' rx='2' fill='%23424242'/><rect x='32' y='32' width='56' height='26' rx='2' fill='%234c4c4c'/><rect x='92' y='32' width='56' height='26' rx='2' fill='%233c3c3c'/></svg>");
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='115' height='60'><rect width='115' height='60' fill='%232e2e2e'/><rect x='2' y='2' width='53' height='26' rx='2' fill='%234c4c4c'/><rect x='59' y='2' width='54' height='26' rx='2' fill='%233c3c3c'/><rect x='-27' y='32' width='54' height='26' rx='2' fill='%233c3c3c'/><rect x='31' y='32' width='53' height='26' rx='2' fill='%234c4c4c'/><rect x='88' y='32' width='54' height='26' rx='2' fill='%233c3c3c'/></svg>");
 }
 
 .card[data-theme="white"] {
   --navy: #4a5568;
   --blue: #5a6472;
   --border-blue: #6b7684;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='60'><rect width='120' height='60' fill='%23d5d9de'/><rect x='2' y='2' width='56' height='26' rx='2' fill='%23ffffff'/><rect x='62' y='2' width='56' height='26' rx='2' fill='%23f2f4f6'/><rect x='-28' y='32' width='56' height='26' rx='2' fill='%23f8f9fa'/><rect x='32' y='32' width='56' height='26' rx='2' fill='%23ffffff'/><rect x='92' y='32' width='56' height='26' rx='2' fill='%23f2f4f6'/></svg>");
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='115' height='60'><rect width='115' height='60' fill='%23d5d9de'/><rect x='2' y='2' width='53' height='26' rx='2' fill='%23ffffff'/><rect x='59' y='2' width='54' height='26' rx='2' fill='%23f2f4f6'/><rect x='-27' y='32' width='54' height='26' rx='2' fill='%23f2f4f6'/><rect x='31' y='32' width='53' height='26' rx='2' fill='%23ffffff'/><rect x='88' y='32' width='54' height='26' rx='2' fill='%23f2f4f6'/></svg>");
 }
 
 .card-header {
@@ -493,6 +496,8 @@ legend {
   /* Editing a long form and a tall preview card in one endless scroll makes them
      hard to compare on a phone, so below the desktop breakpoint a sticky tab bar
      shows one panel at a time instead of stacking both. */
+  /* the card is drawn 700px wide and scaled down by script.js: keep it unseen until then, or it flashes cut off at the right */
+  body:not(.is-ready) #card { visibility: hidden; }
   .mobile-tabs {
     display: flex;
     position: sticky;

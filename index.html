@@ -22,13 +22,18 @@
 <link rel="icon" href="favicon.svg?v=1.3.1" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png?v=1.3.1" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=1.3.1">
-<link rel="stylesheet" href="style.css?v=1.4.0">
+<link rel="stylesheet" href="style.css?v=1.5.0">
+<link rel="stylesheet" href="quiz.css?v=1.5.0">
 </head>
 <body data-mobile-tab="preview">
 
 <header class="site-header">
   <h1>コナン自己紹介カードメーカー <span class="beta">べーた</span></h1>
 </header>
+
+<div class="quiz-start">
+  <button type="button" id="quiz-open">名探偵に推理してもらう</button>
+</div>
 
 <div class="mobile-tabs">
   <button type="button" class="mobile-tab" data-tab="form">入力</button>
@@ -85,6 +90,11 @@
           <input type="file" id="f-icon" accept="image/*">
         </label>
         <button type="button" id="icon-clear" class="btn-sub">アイコンを削除</button>
+
+        <div class="field-block">
+          <label class="toggle-label" for="f-title"><input type="checkbox" class="field-check" id="c-title" checked><span>称号</span></label>
+          <input type="text" id="f-title" maxlength="24" placeholder="例）期待の新人探偵">
+        </div>
       </fieldset>
 
       <fieldset>
@@ -103,7 +113,7 @@
         <legend>推しキャラ・推しCP</legend>
         <div class="field-block">
           <label class="toggle-label" for="f-oshi-name"><input type="checkbox" class="field-check" id="c-oshi-name" checked><span>キャラクター名</span></label>
-          <input type="text" id="f-oshi-name" maxlength="40" placeholder="選ぶか、自由に入力" autocomplete="off" data-suggest="characters">
+          <input type="text" id="f-oshi-name" maxlength="100" placeholder="選ぶか、自由に入力" autocomplete="off" data-suggest="characters">
         </div>
         <div class="field-block">
           <label class="toggle-label" for="f-oshi-comment"><input type="checkbox" class="field-check" id="c-oshi-comment" checked><span>コメント</span></label>
@@ -211,6 +221,8 @@
         </div>
 
         <div class="card-body">
+
+          <div class="card-rank" data-field="title"><div class="title-badge"><b>称号</b><span id="v-title"></span></div></div>
 
           <div class="row row-profile">
             <div class="box box-profile">
@@ -326,11 +338,12 @@
   <p>本サイトは「名探偵コナン」の非公式ファンメイドツールです。公式とは関係ありません。</p>
   <p>入力内容はこの端末のブラウザ内にのみ保存され、サーバーには送信されません。</p>
   <p>作成者: <a href="https://x.com/sadai4869" target="_blank" rel="noopener">@sadai4869</a></p>
-  <p>Version: 1.4.0</p>
+  <p>Version: 1.5.0</p>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.min.js"></script>
 <script src="suggest.js?v=1.4.0"></script>
-<script src="script.js?v=1.4.0"></script>
+<script src="script.js?v=1.5.0"></script>
+<script src="quiz.js?v=1.5.0"></script>
 </body>
 </html>
