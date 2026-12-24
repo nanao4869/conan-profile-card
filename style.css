@@ -263,6 +263,62 @@ legend {
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='115' height='60'><rect width='115' height='60' fill='%23d5d9de'/><rect x='2' y='2' width='53' height='26' rx='2' fill='%23ffffff'/><rect x='59' y='2' width='54' height='26' rx='2' fill='%23f2f4f6'/><rect x='-27' y='32' width='54' height='26' rx='2' fill='%23f2f4f6'/><rect x='31' y='32' width='53' height='26' rx='2' fill='%23ffffff'/><rect x='88' y='32' width='54' height='26' rx='2' fill='%23f2f4f6'/></svg>");
 }
 
+/* colours that go with a character (colours only, no pictures) */
+.card[data-theme="conan"] {
+  --navy: #12306e;
+  --blue: #cf2434;
+  --border-blue: #2b62b8;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='115' height='60'><rect width='115' height='60' fill='%2393b7e6'/><rect x='2' y='2' width='53' height='26' rx='2' fill='%23e3eefb'/><rect x='59' y='2' width='54' height='26' rx='2' fill='%23c6daf5'/><rect x='-27' y='32' width='54' height='26' rx='2' fill='%23c6daf5'/><rect x='31' y='32' width='53' height='26' rx='2' fill='%23e3eefb'/><rect x='88' y='32' width='54' height='26' rx='2' fill='%23c6daf5'/></svg>");
+}
+.card[data-theme="haibara"] {
+  --navy: #5a1f3a;
+  --blue: #a63d66;
+  --border-blue: #b9587d;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='115' height='60'><rect width='115' height='60' fill='%23d9a7bb'/><rect x='2' y='2' width='53' height='26' rx='2' fill='%23f8e8ee'/><rect x='59' y='2' width='54' height='26' rx='2' fill='%23eed0dc'/><rect x='-27' y='32' width='54' height='26' rx='2' fill='%23eed0dc'/><rect x='31' y='32' width='53' height='26' rx='2' fill='%23f8e8ee'/><rect x='88' y='32' width='54' height='26' rx='2' fill='%23eed0dc'/></svg>");
+}
+.card[data-theme="ran"] {
+  --navy: #46388a;
+  --blue: #6d55c4;
+  --border-blue: #8a75d6;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='115' height='60'><rect width='115' height='60' fill='%23bfb2ea'/><rect x='2' y='2' width='53' height='26' rx='2' fill='%23efebfc'/><rect x='59' y='2' width='54' height='26' rx='2' fill='%23ddd5f7'/><rect x='-27' y='32' width='54' height='26' rx='2' fill='%23ddd5f7'/><rect x='31' y='32' width='53' height='26' rx='2' fill='%23efebfc'/><rect x='88' y='32' width='54' height='26' rx='2' fill='%23ddd5f7'/></svg>");
+}
+.card[data-theme="heiji"] {
+  --navy: #6e3209;
+  --blue: #b9540c;
+  --border-blue: #d0732c;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='115' height='60'><rect width='115' height='60' fill='%23efbd92'/><rect x='2' y='2' width='53' height='26' rx='2' fill='%23fdeede'/><rect x='59' y='2' width='54' height='26' rx='2' fill='%23f9dabd'/><rect x='-27' y='32' width='54' height='26' rx='2' fill='%23f9dabd'/><rect x='31' y='32' width='53' height='26' rx='2' fill='%23fdeede'/><rect x='88' y='32' width='54' height='26' rx='2' fill='%23f9dabd'/></svg>");
+}
+.card[data-theme="kazuha"] {
+  --navy: #96245a;
+  --blue: #cc3a78;
+  --border-blue: #dc6797;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='115' height='60'><rect width='115' height='60' fill='%23f2b1cb'/><rect x='2' y='2' width='53' height='26' rx='2' fill='%23fdeaf2'/><rect x='59' y='2' width='54' height='26' rx='2' fill='%23f9d1e1'/><rect x='-27' y='32' width='54' height='26' rx='2' fill='%23f9d1e1'/><rect x='31' y='32' width='53' height='26' rx='2' fill='%23fdeaf2'/><rect x='88' y='32' width='54' height='26' rx='2' fill='%23f9d1e1'/></svg>");
+}
+.card[data-theme="kid"] {
+  --navy: #23459c;
+  --blue: #3a63c8;
+  --border-blue: #93a7cf;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='115' height='60'><rect width='115' height='60' fill='%23c9d3e6'/><rect x='2' y='2' width='53' height='26' rx='2' fill='%23ffffff'/><rect x='59' y='2' width='54' height='26' rx='2' fill='%23edf1f8'/><rect x='-27' y='32' width='54' height='26' rx='2' fill='%23edf1f8'/><rect x='31' y='32' width='53' height='26' rx='2' fill='%23ffffff'/><rect x='88' y='32' width='54' height='26' rx='2' fill='%23edf1f8'/></svg>");
+}
+.card[data-theme="amuro"] {
+  --navy: #4d3b2a;
+  --blue: #96682a;
+  --border-blue: #b8904f;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='115' height='60'><rect width='115' height='60' fill='%23dcc79f'/><rect x='2' y='2' width='53' height='26' rx='2' fill='%23fbf4e4'/><rect x='59' y='2' width='54' height='26' rx='2' fill='%23f0e2c4'/><rect x='-27' y='32' width='54' height='26' rx='2' fill='%23f0e2c4'/><rect x='31' y='32' width='53' height='26' rx='2' fill='%23fbf4e4'/><rect x='88' y='32' width='54' height='26' rx='2' fill='%23f0e2c4'/></svg>");
+}
+.card[data-theme="akai"] {
+  --navy: #18291f;
+  --blue: #a82a30;
+  --border-blue: #50705d;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='115' height='60'><rect width='115' height='60' fill='%238fae9b'/><rect x='2' y='2' width='53' height='26' rx='2' fill='%23e2ede6'/><rect x='59' y='2' width='54' height='26' rx='2' fill='%23c8dace'/><rect x='-27' y='32' width='54' height='26' rx='2' fill='%23c8dace'/><rect x='31' y='32' width='53' height='26' rx='2' fill='%23e2ede6'/><rect x='88' y='32' width='54' height='26' rx='2' fill='%23c8dace'/></svg>");
+}
+.card[data-theme="org"] {
+  --navy: #141418;
+  --blue: #99202c;
+  --border-blue: #5a2a32;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='115' height='60'><rect width='115' height='60' fill='%2326262b'/><rect x='2' y='2' width='53' height='26' rx='2' fill='%234a3035'/><rect x='59' y='2' width='54' height='26' rx='2' fill='%2335272b'/><rect x='-27' y='32' width='54' height='26' rx='2' fill='%2335272b'/><rect x='31' y='32' width='53' height='26' rx='2' fill='%234a3035'/><rect x='88' y='32' width='54' height='26' rx='2' fill='%2335272b'/></svg>");
+}
+
 .card-header {
   position: relative;
   z-index: 2;
@@ -450,6 +506,56 @@ legend {
 }
 
 .download-bar { text-align: center; }
+/* Beside the long form the card stays in view (--panel-top: script.js), and the save buttons stay at the bottom edge. */
+@media (min-width: 1100px) {
+  .preview-panel { position: sticky; top: var(--panel-top, 16px); }
+  .download-bar {
+    position: sticky; bottom: 0; z-index: 10; display: flex; justify-content: center; gap: 12px;
+    width: 700px; padding: 12px 0; background: #eef3f8;
+  }
+  .download-bar .btn-x { margin-top: 0; padding-block: 12px; }
+}
+
+/* colours above the card, on phones: the form is on the other tab there */
+.theme-bar { display: none; }
+@media (max-width: 760px) {
+  .theme-bar {
+    display: flex; gap: 6px; align-self: stretch; margin: 0 -24px; padding: 2px 24px; overflow-x: auto; scrollbar-width: none;
+  }
+  .theme-bar::-webkit-scrollbar { display: none; }
+  .theme-bar button {
+    flex: none; display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px 0 10px;
+    border: 2px solid transparent; border-radius: 8px; background: #fff; color: var(--text); font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer;
+  }
+  .theme-bar button[aria-pressed="true"] { border-color: var(--blue); }
+  .theme-bar .swatch-dot { flex: none; translate: 0 -1px; }
+  /* three names in a row only fit without the round buttons: the chosen one gets a frame instead, as above the card */
+  .theme-options { gap: 4px; }
+  .form-panel .theme-swatch { position: relative; min-height: 40px; padding: 0 5px; border: 2px solid transparent; border-radius: 8px; font-size: .85rem; white-space: nowrap; }
+  .theme-swatch input { position: absolute; opacity: 0; }
+  .form-panel .theme-swatch:has(input:checked) { border-color: var(--blue); }
+  .form-panel .theme-swatch:has(input:focus-visible) { outline: 2px solid var(--blue); outline-offset: 2px; }
+}
+
+/* the grip that moves a box on the card */
+.card-grip { display: none; }
+.preview-scroll .section-grid > .box { position: relative; }
+.preview-scroll .card-grip {
+  position: absolute; top: 0; right: 0; width: 40px; height: 36px; display: grid; place-items: center;
+  cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+.preview-scroll.is-scaled .card-grip { width: 76px; height: 64px; place-items: start end; padding: 9px 12px; }
+.card-grip::before { content: ""; width: 14px; height: 20px; background: radial-gradient(circle, var(--border-blue) 2px, transparent 2.4px) 0 0 / 7px 7px; opacity: .55; }
+.preview-scroll.is-scaled .card-grip::before { width: 21px; height: 30px; background-size: 10.5px 10px; background-image: radial-gradient(circle, var(--border-blue) 3px, transparent 3.4px); }
+.card-grip:hover::before { opacity: 1; }
+.is-moving .card-grip { cursor: grabbing; }
+.section-grid > .box.is-moved { outline: 4px solid var(--blue); outline-offset: 1px; box-shadow: 0 8px 24px rgba(0, 0, 0, .35); z-index: 3; }
+.is-moving .section-grid > .box:not(.is-moved) { opacity: .75; }
+
+/* 並び替え in the form: folded, as the card itself can be rearranged */
+.order-fold summary { padding: 10px 0; color: var(--blue); font-size: .9rem; font-weight: 700; cursor: pointer; }
+.order-fold { margin-bottom: 14px; border: 1px solid #d6e2f0; border-radius: 8px; padding: 0 14px; }
+.order-fold[open] { padding-bottom: 14px; }
 .btn-main {
   font: inherit;
   font-size: 1rem;
@@ -576,7 +682,7 @@ legend {
 }
 
 /* ---------- writing straight on the card (the form's own input, laid over the tapped field) ---------- */
-.preview-panel { position: relative; }
+@media (max-width: 1099.98px) { .preview-panel { position: relative; } } /* wider: sticky, above */
 .preview-scroll :is([data-field], #box-post-style, #box-likes, #box-free) { cursor: text; }
 .preview-scroll :is(.section-grid > .box, .box-icon) { cursor: pointer; }
 @media (hover: hover) {

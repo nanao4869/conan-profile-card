@@ -140,9 +140,9 @@
   }
 
   // A box left alone in its row takes the whole width instead of leaving a hole beside it.
-  function fillRows() {
+  function fillRows(boxes = [...sectionGrid.children]) {
     let alone = null;
-    [...sectionGrid.children].forEach((box) => {
+    boxes.forEach((box) => {
       box.classList.remove("is-wide");
       if (box.style.display === "none") return;
       if (box.id === "box-free") {
@@ -241,6 +241,34 @@
     other.value = isOther ? value : "";
   }
 
+  // The colours of the form, once more above the card for phones.
+  const themeRadios = [...document.querySelectorAll('input[name="theme"]')];
+  const themes = () => themeRadios.map((r) => ({
+    id: r.value, name: r.parentElement.textContent.trim(), color: r.parentElement.querySelector(".swatch-dot").style.background,
+  }));
+  const themeBar = document.getElementById("theme-bar");
+  themes().forEach(({ id, name, color }) => {
+    const btn = document.createElement("button");
+    const dot = document.createElement("span");
+    btn.type = "button";
+    btn.dataset.theme = id;
+    dot.className = "swatch-dot";
+    dot.style.background = color;
+    btn.append(dot, name);
+    btn.addEventListener("click", () => {
+      showTheme(id);
+      saveToStorage();
+    });
+    themeBar.append(btn);
+  });
+  function showTheme(id) {
+    const radio = themeRadios.find((r) => r.value === id);
+    if (!radio) return;
+    radio.checked = true;
+    document.getElementById("card").dataset.theme = id;
+    [...themeBar.children].forEach((btn) => btn.setAttribute("aria-pressed", btn.dataset.theme === id));
+  }
+
   function loadFromStorage() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY); // throws when the browser blocks site data
@@ -257,11 +285,7 @@
         });
       }
       if (typeof data.theme === "string") {
-        const radio = document.querySelector(`input[name="theme"][value="${data.theme}"]`);
-        if (radio) {
-          radio.checked = true;
-          document.getElementById("card").dataset.theme = data.theme;
-        }
+        showTheme(data.theme);
       }
       if (data.icon) setIcon(data.icon);
       if (Array.isArray(data.order) && data.order.length === DEFAULT_ORDER.length) {
@@ -463,7 +487,7 @@
 
   onFormInput((e) => {
     if (e.target.name !== "theme") return;
-    document.getElementById("card").dataset.theme = e.target.value;
+    showTheme(e.target.value);
     saveToStorage();
   });
 
@@ -488,7 +512,7 @@
     document.getElementById("f-media").value = ""; // reset() doesn't touch hidden inputs
     clearIcon();
     ["movie-1", "movie-2", "movie-3"].forEach(syncMovieField);
-    document.getElementById("card").dataset.theme = "blue";
+    showTheme("blue");
     setOrder(DEFAULT_ORDER);
     updatePreview();
     try {
@@ -597,6 +621,77 @@
   const previewScroll = document.querySelector(".preview-scroll");
   const cardEl = document.getElementById("card");
 
+  // ---- moving a box on the card by its grip. While it moves only the CSS order changes (taking the box out of the page
+  // would end the touch); the real order is set when it is let go.
+  [...sectionGrid.children].forEach((box) => {
+    const grip = document.createElement("span");
+    grip.className = "card-grip";
+    grip.setAttribute("aria-hidden", "true"); // the ▲▼ list in the form does the same from the keyboard
+    box.prepend(grip);
+    let order = null; // the boxes in their order so far, while this one is moving
+    let under = null; // the box last changed places with: nothing more happens until the finger leaves it
+    let y = 0;
+    let x = 0;
+    let timer = 0;
+
+    const show = () => {
+      order.forEach((b, i) => (b.style.order = i));
+      fillRows(order);
+      syncCardScale();
+    };
+    function step() {
+      const hit = order.find((b) => {
+        const r = b.getBoundingClientRect();
+        return r.height && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+      });
+      if (!hit || hit === box) under = null;
+      else if (hit !== under) {
+        under = hit;
+        const to = order.indexOf(hit);
+        order.splice(order.indexOf(box), 1);
+        order.splice(to, 0, box);
+        show();
+      }
+      const edge = 70;
+      if (y > innerHeight - edge) scrollBy(0, 8);
+      else if (y < edge) scrollBy(0, -8);
+    }
+    function finish(keep) {
+      if (!order) return;
+      const ids = order.map((b) => b.id);
+      clearInterval(timer);
+      order.forEach((b) => (b.style.order = ""));
+      order = null;
+      box.classList.remove("is-moved");
+      previewScroll.classList.remove("is-moving");
+      if (keep) {
+        setOrder(ids);
+        saveToStorage();
+      } else fillRows();
+      syncCardScale();
+    }
+    grip.addEventListener("pointerdown", (e) => {
+      if (e.button || order) return;
+      e.preventDefault();
+      closeEditor();
+      grip.setPointerCapture(e.pointerId);
+      order = [...sectionGrid.children];
+      under = null;
+      ({ clientX: x, clientY: y } = e);
+      box.classList.add("is-moved");
+      previewScroll.classList.add("is-moving");
+      timer = setInterval(step, 30); // also scrolls on while the finger rests at an edge
+    });
+    grip.addEventListener("pointermove", (e) => {
+      if (order) ({ clientX: x, clientY: y } = e);
+    });
+    grip.addEventListener("pointerup", () => {
+      if (order) step();
+      finish(true);
+    });
+    grip.addEventListener("pointercancel", () => finish(false));
+  });
+
   // ---- writing straight on the card: tapping a field lays its own form input over it. The input is moved, not copied,
   // so choices, saving and the live card work exactly as they do in the form.
   const EDITABLE = "[data-field], #box-post-style, #box-likes, #box-free";
@@ -654,6 +749,7 @@
   }
 
   cardEl.addEventListener("click", (e) => {
+    if (e.target.closest(".card-grip")) return;
     if (e.target.closest(".box-icon")) return document.getElementById("f-icon").click();
     const el = e.target.closest(EDITABLE);
     const box = e.target.closest(".section-grid > .box"); // a tap on a heading
@@ -718,6 +814,11 @@
     }
   }
   window.addEventListener("resize", syncCardScale);
+  // Beside the form the panel is stuck so that its bottom (the save buttons) never leaves the window.
+  const panelEl = document.querySelector(".preview-panel");
+  const stickPanel = () => panelEl.style.setProperty("--panel-top", `${Math.min(16, innerHeight - panelEl.offsetHeight)}px`);
+  new ResizeObserver(stickPanel).observe(panelEl);
+  window.addEventListener("resize", stickPanel);
   window.addEventListener("orientationchange", syncCardScale);
 
   // The saved image is drawn apart from the page, so the web font has to be handed over with it, or the letters come out
@@ -814,6 +915,7 @@
         pixelRatio: 2,
         cacheBust: true,
         fontEmbedCSS,
+        filter: (node) => !node.classList?.contains("card-grip"),
         width: exportWidth,
         height: exportHeight,
       };
@@ -887,6 +989,7 @@
   window.ConanCard = {
     MOVIE_TITLES,
     norm,
+    themes,
     showTab,
     onDownload,
     onPostX,
@@ -895,8 +998,7 @@
     set(values) {
       Object.entries(values).forEach(([id, value]) => {
         if (id === "theme") {
-          document.querySelector(`input[name="theme"][value="${value}"]`).checked = true;
-          cardEl.dataset.theme = value;
+          showTheme(value);
           return;
         }
         if (id === "media") {
@@ -920,6 +1022,7 @@
   };
 
   updateDate();
+  showTheme("blue");
   loadFromStorage();
   // Open in two tabs: take over what the other tab saved, or the next change here would write our older card over it.
   window.addEventListener("storage", (e) => {

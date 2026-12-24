@@ -22,7 +22,7 @@
 <link rel="icon" href="favicon.svg?v=1.3.1" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png?v=1.3.1" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=1.3.1">
-<link rel="stylesheet" href="style.css?v=1.7.0">
+<link rel="stylesheet" href="style.css?v=1.8.0">
 <link rel="stylesheet" href="quiz.css?v=1.6.0">
 </head>
 <body data-mobile-tab="preview">
@@ -54,6 +54,15 @@
           <label class="theme-swatch"><input type="radio" name="theme" value="yellow"><span class="swatch-dot" style="background:#ffc933"></span>黄</label>
           <label class="theme-swatch"><input type="radio" name="theme" value="black"><span class="swatch-dot" style="background:#1c1c1c"></span>黒</label>
           <label class="theme-swatch"><input type="radio" name="theme" value="white"><span class="swatch-dot" style="background:#ffffff"></span>白</label>
+          <label class="theme-swatch"><input type="radio" name="theme" value="conan"><span class="swatch-dot" style="background:linear-gradient(135deg,#12306e 50%,#cf2434 50%)"></span>コナン</label>
+          <label class="theme-swatch"><input type="radio" name="theme" value="haibara"><span class="swatch-dot" style="background:linear-gradient(135deg,#5a1f3a 50%,#d9a7bb 50%)"></span>灰原</label>
+          <label class="theme-swatch"><input type="radio" name="theme" value="ran"><span class="swatch-dot" style="background:linear-gradient(135deg,#46388a 50%,#bfb2ea 50%)"></span>蘭</label>
+          <label class="theme-swatch"><input type="radio" name="theme" value="heiji"><span class="swatch-dot" style="background:linear-gradient(135deg,#6e3209 50%,#efbd92 50%)"></span>平次</label>
+          <label class="theme-swatch"><input type="radio" name="theme" value="kazuha"><span class="swatch-dot" style="background:linear-gradient(135deg,#96245a 50%,#f2b1cb 50%)"></span>和葉</label>
+          <label class="theme-swatch"><input type="radio" name="theme" value="kid"><span class="swatch-dot" style="background:linear-gradient(135deg,#23459c 50%,#c9d3e6 50%)"></span>キッド</label>
+          <label class="theme-swatch"><input type="radio" name="theme" value="amuro"><span class="swatch-dot" style="background:linear-gradient(135deg,#4d3b2a 50%,#dcc79f 50%)"></span>安室</label>
+          <label class="theme-swatch"><input type="radio" name="theme" value="akai"><span class="swatch-dot" style="background:linear-gradient(135deg,#18291f 50%,#a82a30 50%)"></span>赤井</label>
+          <label class="theme-swatch"><input type="radio" name="theme" value="org"><span class="swatch-dot" style="background:linear-gradient(135deg,#141418 50%,#99202c 50%)"></span>黒の組織</label>
         </div>
       </fieldset>
 
@@ -117,7 +126,7 @@
         </div>
         <div class="field-block">
           <label class="toggle-label" for="f-trigger"><input type="checkbox" class="field-check" id="c-trigger" checked><span>きっかけ</span></label>
-          <textarea id="f-trigger" rows="3" maxlength="200" placeholder="コナンを好きになったきっかけ"></textarea>
+          <textarea id="f-trigger" rows="2" maxlength="200" placeholder="コナンを好きになったきっかけ"></textarea>
         </div>
       </fieldset>
 
@@ -129,7 +138,7 @@
         </div>
         <div class="field-block">
           <label class="toggle-label" for="f-oshi-comment"><input type="checkbox" class="field-check" id="c-oshi-comment" checked><span>コメント</span></label>
-          <textarea id="f-oshi-comment" rows="5" maxlength="400" placeholder="好きな理由やエピソードなど"></textarea>
+          <textarea id="f-oshi-comment" rows="2" maxlength="400" placeholder="好きな理由やエピソードなど"></textarea>
         </div>
       </fieldset>
 
@@ -137,7 +146,7 @@
         <legend>ポスト傾向</legend>
         <div class="field-block">
           <label class="toggle-label" for="f-post-style"><input type="checkbox" class="field-check" id="c-post-style" checked><span>ポスト傾向</span></label>
-          <textarea id="f-post-style" rows="4" maxlength="300" placeholder="どんな内容を投稿しているか"></textarea>
+          <textarea id="f-post-style" rows="2" maxlength="300" placeholder="どんな内容を投稿しているか"></textarea>
         </div>
       </fieldset>
 
@@ -145,7 +154,7 @@
         <legend>その他の好きなもの</legend>
         <div class="field-block">
           <label class="toggle-label" for="f-likes"><input type="checkbox" class="field-check" id="c-likes" checked><span>その他の好きなもの</span></label>
-          <textarea id="f-likes" rows="4" maxlength="300" placeholder="1行に1項目ずつ書くと箇条書きになります"></textarea>
+          <textarea id="f-likes" rows="3" maxlength="300" placeholder="1行に1項目ずつ書くと箇条書きになります"></textarea>
         </div>
       </fieldset>
 
@@ -191,12 +200,12 @@
         <legend>Free Space</legend>
         <div class="field-block">
           <label class="toggle-label" for="f-free"><input type="checkbox" class="field-check" id="c-free" checked><span>Free Space</span></label>
-          <textarea id="f-free" rows="6" maxlength="600" placeholder="フォローについて、自由記入欄など"></textarea>
+          <textarea id="f-free" rows="3" maxlength="600" placeholder="フォローについて、自由記入欄など"></textarea>
         </div>
       </fieldset>
 
-      <fieldset>
-        <legend>表示順を並び替え</legend>
+      <details class="order-fold">
+        <summary>表示順を並び替え</summary>
         <ul class="order-list" id="order-list">
           <li data-box="box-history"><span>コナン歴・きっかけ</span><span class="order-btns"><button type="button" class="order-up" aria-label="上へ">▲</button><button type="button" class="order-down" aria-label="下へ">▼</button></span></li>
           <li data-box="box-oshi"><span>推しキャラ・推しCP</span><span class="order-btns"><button type="button" class="order-up" aria-label="上へ">▲</button><button type="button" class="order-down" aria-label="下へ">▼</button></span></li>
@@ -206,13 +215,14 @@
           <li data-box="box-episodes"><span>好きなエピソードTop3</span><span class="order-btns"><button type="button" class="order-up" aria-label="上へ">▲</button><button type="button" class="order-down" aria-label="下へ">▼</button></span></li>
           <li data-box="box-free"><span>Free Space</span><span class="order-btns"><button type="button" class="order-up" aria-label="上へ">▲</button><button type="button" class="order-down" aria-label="下へ">▼</button></span></li>
         </ul>
-      </fieldset>
+      </details>
 
       <button type="button" id="form-reset" class="btn-sub btn-danger">入力内容をすべてリセット</button>
     </form>
   </section>
 
   <section class="preview-panel" aria-label="プレビュー">
+    <div class="theme-bar" id="theme-bar" role="group" aria-label="カラーテーマ"></div>
     <div class="preview-scroll">
       <div class="card" id="card">
         <div class="card-header">
@@ -345,12 +355,12 @@
   <p>本サイトは「名探偵コナン」の非公式ファンメイドツールです。公式とは関係ありません。</p>
   <p>入力内容はこの端末のブラウザ内にのみ保存され、サーバーには送信されません。</p>
   <p>作成者: <a href="https://x.com/sadai4869" target="_blank" rel="noopener">@sadai4869</a></p>
-  <p>Version: 1.7.0</p>
+  <p>Version: 1.8.0</p>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.min.js"></script>
 <script src="suggest.js?v=1.4.0"></script>
-<script src="script.js?v=1.7.0"></script>
-<script src="quiz.js?v=1.6.0"></script>
+<script src="script.js?v=1.8.0"></script>
+<script src="quiz.js?v=1.8.0"></script>
 </body>
 </html>

@@ -438,8 +438,7 @@
     theme() {
       const now = document.getElementById("card").dataset.theme || "blue";
       const list = h("div", { className: "quiz-chips is-grid" });
-      const names = { blue: ["青", "#1a73d8"], green: ["緑", "#22b25c"], red: ["赤", "#e3273c"], yellow: ["黄", "#ffc933"], black: ["黒", "#1c1c1c"], white: ["白", "#fff"] };
-      Object.entries(names).forEach(([id, [name, color]]) => {
+      api.themes().forEach(({ id, name, color }) => {
         const el = chip(name, id === now, () => {
           [...list.children].forEach((c) => c.setAttribute("aria-pressed", c === el));
           api.set({ theme: id });
