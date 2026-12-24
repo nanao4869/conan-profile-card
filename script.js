@@ -134,8 +134,23 @@
       const visible = ids.some((id) => isChecked(id));
       document.getElementById(boxId).style.display = visible ? "" : "none";
     });
+    fillRows();
 
     syncCardScale();
+  }
+
+  // A box left alone in its row takes the whole width instead of leaving a hole beside it.
+  function fillRows() {
+    let alone = null;
+    [...sectionGrid.children].forEach((box) => {
+      box.classList.remove("is-wide");
+      if (box.style.display === "none") return;
+      if (box.id === "box-free") {
+        if (alone) alone.classList.add("is-wide");
+        alone = null;
+      } else alone = alone ? null : box;
+    });
+    if (alone) alone.classList.add("is-wide");
   }
 
   // Right before generating the downloaded image, temporarily hides anything that's only
@@ -148,6 +163,7 @@
     if (!hide) {
       exportHiddenEls.forEach((el) => { el.style.display = ""; });
       exportHiddenEls = [];
+      fillRows();
       return;
     }
 
@@ -181,6 +197,13 @@
     document.querySelectorAll("#card .box-profile > .two-col, #card .box-profile > .three-col").forEach((row) => {
       if ([...row.children].every((el) => el.style.display === "none")) hideEl(row);
     });
+    // No photo: no empty frame either. The profile box then takes the whole line.
+    if (!iconDataUrl) hideEl(document.querySelector("#card .box-icon"));
+    ["#card .box-profile", "#card .row-profile"].forEach((sel) => {
+      const el = document.querySelector(sel);
+      if ([...el.children].every((child) => child.style.display === "none")) hideEl(el);
+    });
+    fillRows();
   }
 
   function updateDate() {
@@ -332,6 +355,7 @@
       const box = document.getElementById(boxId);
       if (box) sectionGrid.appendChild(box);
     });
+    fillRows();
     updateOrderButtons();
   }
 
@@ -696,6 +720,73 @@
   window.addEventListener("resize", syncCardScale);
   window.addEventListener("orientationchange", syncCardScale);
 
+  // The saved image is drawn apart from the page, so the web font has to be handed over with it, or the letters come out
+  // in the phone's own font. Google splits the font into ~120 pieces per weight: only the pieces this card uses are taken.
+  const FONT_URL = document.querySelector('link[href*="fonts.googleapis.com/css2"]').href;
+  const fontPieces = new Map(); // url -> data URL
+  let fontFaces = null;
+  async function getFontFaces() {
+    const res = await fetch(FONT_URL);
+    if (!res.ok) throw new Error(`font css ${res.status}`);
+    return [...(await res.text()).matchAll(/@font-face\s*{[^}]*}/g)].map(([css]) => ({
+      css,
+      url: css.match(/url\(([^)]+)\)/)[1],
+      weight: Number(css.match(/font-weight:\s*(\d+)/)[1]),
+      ranges: [...(css.match(/unicode-range:([^;}]+)/)?.[1] || "U+0-10FFFF").matchAll(/U\+([0-9a-f]+)(?:-([0-9a-f]+))?/gi)]
+        .map((m) => [parseInt(m[1], 16), parseInt(m[2] || m[1], 16)]),
+    }));
+  }
+  async function cardFontCss() {
+    const used = { 500: new Set(), 700: new Set(), 800: new Set() };
+    const walker = document.createTreeWalker(cardEl, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const w = Number(getComputedStyle(walker.currentNode.parentElement).fontWeight);
+      const set = used[w <= 500 ? 500 : w <= 700 ? 700 : 800];
+      for (const ch of walker.currentNode.data) set.add(ch.codePointAt(0));
+    }
+    fontFaces ||= await getFontFaces();
+    const faces = fontFaces.filter((f) => [...used[f.weight]].some((c) => f.ranges.some(([a, b]) => c >= a && c <= b)));
+    const css = await Promise.all(faces.map(async (f) => {
+      if (!fontPieces.has(f.url)) {
+        const res = await fetch(f.url);
+        if (!res.ok) throw new Error(`font ${res.status}`);
+        const blob = await res.blob();
+        fontPieces.set(f.url, await new Promise((done, fail) => {
+          const reader = new FileReader();
+          reader.onload = () => done(reader.result);
+          reader.onerror = fail;
+          reader.readAsDataURL(blob);
+        }));
+      }
+      return f.css.replace(f.url, fontPieces.get(f.url));
+    }));
+    return css.join("\n");
+  }
+  // Offline or too slow: the image is still made, in the device's own font.
+  const fontCssOrNothing = () =>
+    Promise.race([cardFontCss(), new Promise((_, fail) => setTimeout(fail, 5000, new Error("font timeout")))]).catch((e) => {
+      console.warn("saved without the web font", e);
+      return "";
+    });
+  // Safari (every browser on an iPhone) draws before the font and pictures inside the image are ready; a repeat has them.
+  const DRAW_TIMES = /^((?!chrome|android).)*safari/i.test(navigator.userAgent) ? 3 : 1;
+
+  // html-to-image rounds every font size down (13.6px -> 12.9px), but only values ending in "px": a space after it keeps
+  // the size. Half a percent is taken off so a word that fits its box exactly can't wrap from rounding.
+  async function withRealFontSizes(draw) {
+    const proto = CSSStyleDeclaration.prototype;
+    const original = proto.getPropertyValue;
+    proto.getPropertyValue = function (name) {
+      const value = original.call(this, name);
+      return name === "font-size" && value.endsWith("px") ? `${(parseFloat(value) * 0.995).toFixed(2)}px ` : value;
+    };
+    try {
+      return await draw();
+    } finally {
+      proto.getPropertyValue = original;
+    }
+  }
+
   // Shared by both buttons: renders the card to PNG and triggers a browser download.
   // Returns true on success so callers (like the X button) know whether to continue.
   async function downloadCardImage() {
@@ -703,6 +794,7 @@
     const prevTransform = card.style.transform;
     const prevWidth = card.style.width;
     const prevHeight = card.style.height;
+    const fontEmbedCSS = await fontCssOrNothing(); // before the samples are hidden, so the card doesn't blink while waiting
     try {
       setExportMode(true);
       // Capture at true, unscaled size regardless of how small it's shown on-screen.
@@ -718,13 +810,16 @@
       const exportHeight = Math.round(rect.height);
       card.style.width = `${exportWidth}px`;
       card.style.height = `${exportHeight}px`;
-      const dataUrl = await htmlToImage.toPng(card, {
+      const options = {
         pixelRatio: 2,
         cacheBust: true,
-        skipFonts: true,
+        fontEmbedCSS,
         width: exportWidth,
         height: exportHeight,
-      });
+      };
+      const draw = () => htmlToImage.toPng(card, options);
+      let dataUrl;
+      for (let i = 0; i < DRAW_TIMES; i++) dataUrl = await (fontEmbedCSS ? withRealFontSizes(draw) : draw());
       const link = document.createElement("a");
       const safeName = formEl("name").value.trim().replace(/[\\/:*?"<>|]/g, "").replace(/\s+/g, "_");
       const d = new Date();
