@@ -577,3 +577,27 @@ legend {
   .site-header h1 { font-size: min(16px, 3.9vw); white-space: nowrap; }
   .site-header .beta { font-size: 11px; padding: 0 6px; margin-left: 2px; }
 }
+
+/* ---------- writing straight on the card (the form's own input, laid over the tapped field) ---------- */
+.preview-panel { position: relative; }
+.preview-scroll :is([data-field], #box-post-style, #box-likes, #box-free) { cursor: text; }
+.preview-scroll :is(.section-grid > .box, .box-icon) { cursor: pointer; }
+@media (hover: hover) {
+  .preview-scroll :is([data-field], #box-post-style, #box-likes, #box-free, .icon-frame):hover { outline: 2px solid var(--blue); outline-offset: 2px; }
+}
+.card-editor {
+  position: absolute; z-index: 16; scroll-margin: 64px 0 24px; padding: 4px; border-radius: 10px;
+  background: #fff; border: 2px solid var(--blue); box-shadow: 0 6px 20px rgba(13, 47, 122, .28);
+}
+.card-editor[hidden] { display: none; }
+.card-editor .field-block { margin: 0; }
+.card-editor .toggle-label { display: none; }
+.card-editor :is(input[type="text"], select, textarea) {
+  display: block; width: 100%; margin: 0; padding: 6px 8px; border: 0; border-radius: 6px; outline: none;
+  background: #fff; color: var(--text); font: inherit; font-size: 16px; line-height: 1.5; /* 16px: iPhones zoom in below it */
+}
+.card-editor textarea { resize: none; field-sizing: content; max-height: 50vh; }
+.card-editor ::placeholder { color: transparent; }
+.card-editor .media-options { margin: 0; padding: 4px; gap: 4px 12px; }
+.card-editor .media-options label { min-height: 36px; font-size: .95rem; }
+.card-editor .media-options input { width: 18px; height: 18px; }

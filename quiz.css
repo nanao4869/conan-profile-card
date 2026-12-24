@@ -176,3 +176,4 @@ body.quiz-on { overflow: hidden; }
 .quiz.is-tight > .quiz-body { height: 100%; padding: 2px 16px; }
 .quiz.is-tight .quiz-text { height: 46px; min-height: 0; }
 .is-started .card-rank:has(.is-sample) { visibility: hidden; } /* no empty badge */
+.is-started .preview-scroll .card-rank:has(.is-sample) { visibility: visible; opacity: .4; } /* faint on the preview, so it can still be tapped; never saved */

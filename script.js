@@ -64,6 +64,13 @@
     free: "フォローお気軽にどうぞ！"
   };
 
+  // Writing straight on the card (see openEditor) borrows an input from the form, so both places are listened to.
+  const editor = document.createElement("div");
+  editor.className = "card-editor";
+  editor.hidden = true;
+  document.querySelector(".preview-panel").append(editor);
+  const onFormInput = (fn) => [document.getElementById("card-form"), editor].forEach((el) => el.addEventListener("input", fn));
+
   const formEl = (id) => document.getElementById(`f-${id}`);
   const previewEl = (id) => document.getElementById(`v-${id}`);
   const checkEl = (id) => document.getElementById(`c-${id}`);
@@ -382,7 +389,7 @@
     hidden.value = isOther ? other.value.trim() : select.value;
   }
 
-  document.getElementById("card-form").addEventListener("input", (e) => {
+  onFormInput((e) => {
     if (e.target.classList.contains("movie-select") || e.target.classList.contains("movie-other")) {
       syncMovieField(e.target.dataset.target);
     }
@@ -430,7 +437,7 @@
 
   document.getElementById("icon-clear").addEventListener("click", clearIcon);
 
-  document.getElementById("card-form").addEventListener("input", (e) => {
+  onFormInput((e) => {
     if (e.target.name !== "theme") return;
     document.getElementById("card").dataset.theme = e.target.value;
     saveToStorage();
@@ -439,19 +446,20 @@
   // "追っている媒体" isn't a single text input — it's a set of checkboxes whose selection
   // gets joined into the hidden #f-media input so it can flow through the same generic
   // text-field pipeline (sample text, export hiding, storage) as every other field.
-  document.getElementById("card-form").addEventListener("input", (e) => {
+  onFormInput((e) => {
     if (!e.target.classList.contains("media-check")) return;
     const selected = [...document.querySelectorAll(".media-check:checked")].map((cb) => cb.value);
     document.getElementById("f-media").value = selected.join("・");
   });
 
-  document.getElementById("card-form").addEventListener("input", () => {
+  onFormInput(() => {
     updatePreview();
     saveToStorage();
   });
 
   document.getElementById("form-reset").addEventListener("click", () => {
     if (!confirm("入力内容をすべてリセットします。よろしいですか？")) return;
+    closeEditor(); // its input has to be back in the form to be reset
     document.getElementById("card-form").reset();
     document.getElementById("f-media").value = ""; // reset() doesn't touch hidden inputs
     clearIcon();
@@ -562,13 +570,112 @@
     });
   });
 
+  const previewScroll = document.querySelector(".preview-scroll");
+  const cardEl = document.getElementById("card");
+
+  // ---- writing straight on the card: tapping a field lays its own form input over it. The input is moved, not copied,
+  // so choices, saving and the live card work exactly as they do in the form.
+  const EDITABLE = "[data-field], #box-post-style, #box-likes, #box-free";
+  const editTargets = () => [...document.querySelectorAll("#card :is([data-field], #box-post-style, #box-likes, #box-free)")]
+    .filter((el) => el.getClientRects().length)
+    .map((el) => el.dataset.field || el.id.replace("box-", ""));
+  let editing = null; // { id, block, home }
+
+  function closeEditor() {
+    if (!editing) return;
+    const { block, home } = editing;
+    editing = null; // first: moving the focused input fires focusout
+    home.replaceWith(block);
+    editor.hidden = true;
+  }
+
+  function placeEditor() {
+    if (!editing) return;
+    const panel = editor.parentElement.getBoundingClientRect();
+    const at = previewEl(editing.id).getBoundingClientRect();
+    const long = !!editor.querySelector("textarea");
+    const width = Math.min(panel.width, Math.max(at.width + 16, long ? 280 : 240));
+    editor.style.width = `${width}px`;
+    if (long) editor.querySelector("textarea").style.minHeight = `${Math.max(96, at.height + 16)}px`;
+    const left = Math.max(0, Math.min(at.left - panel.left - 8, panel.width - width));
+    const top = at.top - panel.top + (long || editing.id === "media" ? -8 : (at.height - editor.offsetHeight) / 2);
+    editor.style.left = `${left}px`;
+    editor.style.top = `${top}px`;
+  }
+
+  function openEditor(id) {
+    if (editing?.id === id) return;
+    closeEditor();
+    const block = checkEl(id).closest(".field-block");
+    const home = document.createElement("div"); // keeps its place in the form, so nothing there jumps
+    home.className = "field-block";
+    home.style.height = `${block.offsetHeight}px`;
+    block.replaceWith(home);
+    editor.append(block);
+    editor.hidden = false;
+    editing = { id, block, home };
+    placeEditor();
+    const input = [...block.querySelectorAll("textarea, select, input:not([type=hidden])")]
+      .filter((el) => el.getClientRects().length).pop();
+    input.focus({ preventScroll: true }); // in the same tap, or phones don't open the keyboard
+    if (input.value && input.setSelectionRange && input.type !== "checkbox") input.setSelectionRange(input.value.length, input.value.length);
+    if (input.tagName === "SELECT") {
+      try {
+        input.showPicker();
+      } catch (e) {
+        /* older browsers: one more tap opens it */
+      }
+    }
+    editor.scrollIntoView({ block: "nearest" });
+  }
+
+  cardEl.addEventListener("click", (e) => {
+    if (e.target.closest(".box-icon")) return document.getElementById("f-icon").click();
+    const el = e.target.closest(EDITABLE);
+    const box = e.target.closest(".section-grid > .box"); // a tap on a heading
+    const id = el ? el.dataset.field || el.id.replace("box-", "") : box && boxMembers[box.id].find(isChecked);
+    if (id) openEditor(id);
+  });
+  document.addEventListener("click", (e) => {
+    const path = e.composedPath(); // a chosen suggestion is already gone from the page by now
+    if (!editing || path.includes(editor)) return;
+    if (!path.some((el) => el === cardEl) || !e.target.closest(`${EDITABLE}, .section-grid > .box`)) closeEditor();
+  });
+  editor.addEventListener("click", (e) => {
+    const list = e.composedPath().find((el) => el.classList?.contains("suggest"));
+    if (list && editing.id.startsWith("episode-")) closeEditor();
+  });
+  editor.addEventListener("focusout", (e) => {
+    if (e.relatedTarget && !editor.contains(e.relatedTarget)) closeEditor();
+  });
+  editor.addEventListener("change", (e) => {
+    if (e.target.tagName !== "SELECT") return;
+    if (e.target.value === MOVIE_OTHER) editor.querySelector(".movie-other").focus();
+    else closeEditor();
+  });
+  editor.addEventListener("keydown", (e) => {
+    if (e.isComposing || e.defaultPrevented) return; // Japanese input, or a suggestion being chosen
+    if (e.key === "Escape" || (e.key === "Enter" && e.target.matches("input"))) {
+      e.preventDefault();
+      closeEditor();
+    } else if (e.key === "Tab") {
+      const inputs = [...editor.querySelectorAll("textarea, select, input:not([type=hidden])")].filter((el) => el.getClientRects().length);
+      if (e.target !== inputs.at(e.shiftKey ? 0 : -1)) return;
+      const ids = editTargets();
+      const next = ids[ids.indexOf(editing.id) + (e.shiftKey ? -1 : 1)];
+      e.preventDefault();
+      if (next) return openEditor(next);
+      closeEditor();
+      document.getElementById("download-btn").focus();
+    }
+  });
+  onFormInput(placeEditor); // after the card was redrawn: the field may have moved
+  window.addEventListener("resize", placeEditor);
+
   // The card keeps its full desktop structure at every screen size; on a narrow
   // viewport it's shrunk visually via CSS transform instead of being reflowed, so
   // the on-screen preview always looks like the real (2-column) output. The wrapper
   // is resized to match the scaled footprint so it doesn't leave dead space.
-  const previewScroll = document.querySelector(".preview-scroll");
-  const cardEl = document.getElementById("card");
-
   function syncCardScale() {
     const available = previewScroll.parentElement.clientWidth;
     const natural = 700;
