@@ -135,15 +135,19 @@ legend {
 }
 .media-options input[type="checkbox"] { accent-color: var(--blue); cursor: pointer; }
 
-.theme-options { display: flex; flex-wrap: wrap; gap: 10px 14px; }
-.theme-swatch {
+.theme-options { display: grid; grid-template-columns: repeat(3, 1fr); }
+.form-panel .theme-swatch {
   display: flex;
   align-items: center;
-  gap: 5px;
-  font-size: 0.8rem;
+  gap: 6px;
+  min-height: 36px;
+  margin: 0;
+  font-size: 0.9rem;
   color: var(--text);
   cursor: pointer;
 }
+.theme-swatch input { margin: 0; }
+.theme-swatch > * { translate: 0 -1px; } /* the letters sit high in this font */
 .swatch-dot {
   width: 16px;
   height: 16px;
