@@ -46,6 +46,18 @@
     <form id="card-form">
 
       <fieldset>
+        <legend>カラーテーマ</legend>
+        <div class="theme-options">
+          <label class="theme-swatch"><input type="radio" name="theme" value="blue" checked><span class="swatch-dot" style="background:#1a73d8"></span>青</label>
+          <label class="theme-swatch"><input type="radio" name="theme" value="green"><span class="swatch-dot" style="background:#22b25c"></span>緑</label>
+          <label class="theme-swatch"><input type="radio" name="theme" value="red"><span class="swatch-dot" style="background:#e3273c"></span>赤</label>
+          <label class="theme-swatch"><input type="radio" name="theme" value="yellow"><span class="swatch-dot" style="background:#ffc933"></span>黄</label>
+          <label class="theme-swatch"><input type="radio" name="theme" value="black"><span class="swatch-dot" style="background:#1c1c1c"></span>黒</label>
+          <label class="theme-swatch"><input type="radio" name="theme" value="white"><span class="swatch-dot" style="background:#ffffff"></span>白</label>
+        </div>
+      </fieldset>
+
+      <fieldset>
         <legend>基本情報</legend>
 
         <div class="field-block">
@@ -180,18 +192,6 @@
         <div class="field-block">
           <label class="toggle-label" for="f-free"><input type="checkbox" class="field-check" id="c-free" checked><span>Free Space</span></label>
           <textarea id="f-free" rows="6" maxlength="600" placeholder="フォローについて、自由記入欄など"></textarea>
-        </div>
-      </fieldset>
-
-      <fieldset>
-        <legend>カラーテーマ</legend>
-        <div class="theme-options">
-          <label class="theme-swatch"><input type="radio" name="theme" value="blue" checked><span class="swatch-dot" style="background:#1a73d8"></span>青</label>
-          <label class="theme-swatch"><input type="radio" name="theme" value="green"><span class="swatch-dot" style="background:#22b25c"></span>緑</label>
-          <label class="theme-swatch"><input type="radio" name="theme" value="red"><span class="swatch-dot" style="background:#e3273c"></span>赤</label>
-          <label class="theme-swatch"><input type="radio" name="theme" value="yellow"><span class="swatch-dot" style="background:#ffc933"></span>黄</label>
-          <label class="theme-swatch"><input type="radio" name="theme" value="black"><span class="swatch-dot" style="background:#1c1c1c"></span>黒</label>
-          <label class="theme-swatch"><input type="radio" name="theme" value="white"><span class="swatch-dot" style="background:#ffffff"></span>白</label>
         </div>
       </fieldset>
 
@@ -345,7 +345,7 @@
   <p>本サイトは「名探偵コナン」の非公式ファンメイドツールです。公式とは関係ありません。</p>
   <p>入力内容はこの端末のブラウザ内にのみ保存され、サーバーには送信されません。</p>
   <p>作成者: <a href="https://x.com/sadai4869" target="_blank" rel="noopener">@sadai4869</a></p>
-  <p>Version: 1.6.0</p>
+  <p>Version: 1.6.1</p>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.min.js"></script>
